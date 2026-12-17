@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estacionar Lan&uacute;s</title>
+<meta name="claude:search" content="Prototipo m&oacute;vil para estacionar en Lan&uacute;s: sem&aacute;foro seg&uacute;n barrio y tipo de cuadra, cron&oacute;metro, mapa y alertas de acarreo y ferias. Usa datos de ejemplo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e9edf2;--card:#fff;--ink:#14202e;--mut:#5b6878;--line:#cfd6df;--blue:#1457c8;--link:#2563eb;--yel:#ffc400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--link:#7fb0ff;--bg:#10161f;--card:#1a2330;--ink:#eef2f7;--mut:#9aa8ba;--line:#324053}}
+:root[data-theme="dark"]{color-scheme:dark;--link:#7fb0ff;--bg:#10161f;--card:#1a2330;--ink:#eef2f7;--mut:#9aa8ba;--line:#324053}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+#app{max-width:480px;margin:auto;padding:0 12px}
+header{display:flex;gap:10px;align-items:center;padding:14px 0}
+.sign{background:var(--blue);color:#fff;border:3px solid #fff;outline:2px solid var(--blue);border-radius:8px;width:42px;height:42px;display:grid;place-items:center;font:700 30px 'Barlow Condensed',sans-serif}
+h1,h2,.big{font-family:'Barlow Condensed',Impact,sans-serif}
+h2{font-size:21px;margin:16px 0 8px}
+select,button{font:600 16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
+select{width:100%}
+:focus-visible{outline:3px solid var(--yel)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{min-height:64px}
+.grid button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+#light{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:14px;padding:14px;margin-top:14px;border-left:10px solid var(--c)}
+.pole{background:#151b23;border-radius:30px;padding:7px;display:grid;gap:6px}
+.pole i{width:34px;height:34px;border-radius:50%;background:#333d49}
+.pole i.on{background:var(--c);box-shadow:0 0 16px var(--c)}
+.big{font-size:32px;line-height:1.05}
+#go{width:100%;margin-top:12px;background:var(--yel);border-color:var(--yel);color:#14202e;font:700 28px 'Barlow Condensed',sans-serif;padding:16px}
+#go.stop{background:#c92a2a;border-color:#c92a2a;color:#fff}
+#timer{font:700 64px 'Barlow Condensed',sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.note{color:var(--mut);font-size:14px;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:2000;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:155px;border:0}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--card)}
+[hidden]{display:none!important}
+#map{height:62vh;min-height:320px;border-radius:14px;overflow:hidden;background:#d9e0d3;color:#14202e;isolation:isolate}
+.leaflet-container{position:relative;touch-action:none}
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-zoom-box,.leaflet-layer{position:absolute;left:0;top:0}
+.leaflet-container img.leaflet-tile{max-width:none;width:256px;height:256px}
+.leaflet-tile{visibility:hidden}.leaflet-tile-loaded{visibility:inherit}
+.leaflet-overlay-pane{z-index:400}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}
+.leaflet-control-container>div{position:absolute;z-index:800}
+.leaflet-top{top:8px}.leaflet-left{left:8px}.leaflet-right{right:4px}.leaflet-bottom{bottom:2px}
+.leaflet-control-zoom a{display:block;width:36px;height:36px;line-height:34px;text-align:center;background:#fff;color:#000;text-decoration:none;font-size:22px;border:1px solid #999}
+.leaflet-control-attribution{background:#fffc;font-size:10px;padding:2px 4px}
+.leaflet-tooltip{position:absolute;background:#fff;color:#14202e;border-radius:6px;padding:2px 7px;white-space:nowrap;font-weight:600;font-size:13px}
+.leaflet-popup{position:absolute;margin-bottom:12px;text-align:center}
+.leaflet-popup-content-wrapper{background:#fff;color:#14202e;border-radius:10px;padding:8px 12px;box-shadow:0 2px 10px #0005}
+.leaflet-popup-close-button{display:none}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{padding:10px 0;font-size:14px}
+.days button[aria-pressed="true"]{background:var(--yel);color:#14202e;border-color:var(--yel)}
+.alert{background:var(--card);border-radius:12px;padding:12px;margin-top:8px;border-left:8px solid var(--c)}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="sign">E</div><div><h1>Estacionar Lan&uacute;s</h1><div class="note" style="margin:0">Prototipo con datos de ejemplo</div></div></header>
+<label for="barrio" class="note">Barrio</label>
+<select id="barrio"></select>
+
+<section id="t0">
+<h2>&iquest;D&oacute;nde est&aacute;s?</h2>
+<div class="grid" id="types"></div>
+<div id="light" aria-live="polite"><div class="pole"><i></i><i></i><i></i></div><div><div class="big" id="st"></div><p id="sd"></p></div></div>
+<button id="go"></button>
+<div id="live" hidden><div id="timer">00:00:00</div><p class="note" id="where" style="text-align:center"></p></div>
+<p class="note">Verific&aacute; siempre la carteler&iacute;a de la cuadra y la norma municipal vigente.</p>
+</section>
+
+<section id="t1" hidden>
+<h2>Mapa de Lan&uacute;s</h2>
+<div id="map"></div>
+<p class="note">Puntos aproximados. Si la vista previa bloquea las calles de OpenStreetMap, se ven solo los barrios.</p>
+</section>
+
+<section id="t2" hidden>
+<h2>Radar de acarreo y ferias</h2>
+<div class="days" id="days"></div>
+<div id="alerts"></div>
+<p class="note">Alertas ficticias para probar la app.</p>
+</section>
+<footer style="text-align: center; padding: 24px 16px 90px 16px; margin-top: 20px;">
+  <a href="https://instagram.com/yosoyvillafiorito" target="_blank" rel="noopener noreferrer" style="text-decoration: none; display: inline-block;">
+    <div style="background: #1e293b; color: #facc15; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+      SVF
+    </div>
+    <div style="font-size: 13px; font-weight: 700; color: var(--ink);">
+      Desarrollado por Soy Villa Fiorito | IA &amp; Tech
+    </div>
+    <div style="font-size: 12px; color: var(--link); font-weight: 600; margin-top: 2px;">
+      @yosoyvillafiorito &nearr;
+    </div>
+  </a>
+</footer>
+</div>
+<nav role="tablist">
+<button role="tab" aria-selected="true">&#128663; Estacionar</button>
+<button role="tab" aria-selected="false">&#128506; Mapa</button>
+<button role="tab" aria-selected="false">&#128225; Radar</button>
+</nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const B=[['Lan&uacute;s Oeste',-34.701,-58.406],['Lan&uacute;s Este',-34.707,-58.383],['Valent&iacute;n Alsina',-34.671,-58.412],['Remedios de Escalada',-34.727,-58.396],['Lanucita',-34.718,-58.374]];
+const T=[
+['Calle de barrio',0,'Pod&eacute;s estacionar','Sin medici&oacute;n. Dej&aacute; libres garajes, rampas y ochavas.'],
+['Z&oacute;na c&eacute;ntrica medido'.replace('Z&oacute;na','Zona'),1,'Pag&aacute; antes de irte','Estacionamiento medido: revis&aacute; horario y forma de pago en el cartel.'],
+['Avenida',1,'Mir&aacute; el cartel','Puede haber prohibici&oacute;n por mano u horario.'],
+['Cord&oacute;n amarillo',2,'No estaciones','Riesgo de multa y acarreo. Busc&aacute; otra cuadra.']];
+const C=['#1f9d55','#f2a900','#e03131'];
+let type=0,start=null,where='';
+try{const s=JSON.parse(localStorage.getItem('el'));if(s&&s.start){start=s.start;where=s.where}}catch(e){}
+function save(){try{localStorage.setItem('el',JSON.stringify({start,where}))}catch(e){}}
+
+$('#barrio').innerHTML=B.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join('');
+$('#types').innerHTML=T.map((t,i)=>`<button data-i="${i}">${t[0]}</button>`).join('');
+function paint(){
+ const t=T[type];
+ $$('#types button').forEach((b,i)=>b.setAttribute('aria-pressed',i===type));
+ $('#light').style.setProperty('--c',C[t[1]]);
+ $$('.pole i').forEach((l,i)=>l.className=i===2-t[1]?'on':'');
+ $('#st').innerHTML=t[2];$('#sd').innerHTML=t[3];
+ const g=$('#go');
+ g.className=start?'stop':'';
+ g.disabled=!start&&t[1]===2;g.style.opacity=g.disabled?.45:1;
+ g.innerHTML=start?'Ya me voy':'Estacion&eacute; ac&aacute;';
+ $('#live').hidden=!start;$('#where').innerHTML=where;
+}
+function tick(){
+ if(!start)return;
+ const s=Math.floor((Date.now()-start)/1000);
+ $('#timer').textContent=[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':');
+}
+$('#types').onclick=e=>{const b=e.target.closest('button');if(b){type=+b.dataset.i;paint()}};
+$('#go').onclick=()=>{
+ if(start){start=null}else{start=Date.now();where=B[$('#barrio').value][0]+', '+T[type][0].toLowerCase();$('#timer').textContent='00:00:00'}
+ save();paint();
+};
+setInterval(tick,500);
+
+let map;
+function initMap(){
+ if(!window.L){$('#map').innerHTML='No se pudo cargar el mapa. Revis&aacute; la conexi&oacute;n.';return}
+ map=L.map('map',{zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([-34.703,-58.394],13);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+ map.marks=B.map(b=>L.circleMarker([b[1],b[2]],{radius:11,color:'#fff',weight:3,fillColor:'#1457c8',fillOpacity:1}).addTo(map).bindTooltip(b[0],{permanent:true,direction:'top',offset:[0,-8]}));
+}
+function focusB(){if(map){const b=B[$('#barrio').value];map.setView([b[1],b[2]],15)}}
+$('#barrio').onchange=()=>{focusB();radar()};
+
+$$('nav button').forEach((b,i)=>b.onclick=()=>{
+ $$('nav button').forEach((x,j)=>{x.setAttribute('aria-selected',i===j);$('#t'+j).hidden=i!==j});
+ if(i===1){if(!map)initMap();else map.invalidateSize()}
+ scrollTo(0,0);
+});
+
+const D=['Dom','Lun','Mar','Mi&eacute;','Jue','Vie','S&aacute;b'];
+let day=new Date().getDay();
+const A=[[0,3,'f','Feria en la plaza, 8 a 14 h'],[1,0,'a','Operativo de acarreo cerca de la estaci&oacute;n'],[2,2,'f','Feria de barrio, 8 a 13 h'],[3,1,'a','Acarreo en zona de bancos'],[3,4,'f','Feria itinerante, 9 a 14 h'],[4,3,'a','Control de cordones amarillos'],[5,0,'a','Acarreo en el centro comercial'],[6,1,'f','Feria de fin de semana, 8 a 15 h'],[6,4,'f','Feria de emprendedores, 10 a 18 h']];
+function radar(){
+ $('#days').innerHTML=D.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===day}">${d}</button>`).join('');
+ const me=+$('#barrio').value;
+ const list=A.filter(a=>a[0]===day).sort((x,y)=>(y[1]===me)-(x[1]===me));
+ $('#alerts').innerHTML=list.map(a=>`<div class="alert" style="--c:${a[2]==='a'?C[2]:C[1]}"><b>${a[2]==='a'?'&#128680; Acarreo':'&#127813; Feria'} en ${B[a[1]][0]}${a[1]===me?' (tu barrio)':''}</b><p>${a[3]}</p></div>`).join('')||'<div class="alert" style="--c:#1f9d55">Sin alertas para este d&iacute;a.</div>';
+}
+$('#days').onclick=e=>{const b=e.target.closest('button');if(b){day=+b.dataset.d;radar()}};
+paint();tick();radar();
+</script>
+</body>
+</html>
