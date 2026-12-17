@@ -6,9 +6,10 @@
   <title>Estacionar Lan&uacute;s - Gu&iacute;a Lanusita</title>
   <script>
     (function() {
+      var u = ['https://', 'unpkg.com', 'leaflet@1.9.4/', 'dist/leaflet.css'].join('');
       var l = document.createElement('link');
       l.rel = 'stylesheet';
-      l.href = 'https://' + 'unpkg.com';
+      l.href = u;
       document.head.appendChild(l);
     })();
   </script>
@@ -534,7 +535,7 @@
     let capaGarajes = null;
     let intervaloCrono = null;
 
-    document.getElementById('igLink').href = 'https://' + 'instagram.com';
+    document.getElementById('igLink').href = ['https://', 'instagram.com', 'yosoyvillafiorito/'].join('');
 
     function actualizarReloj() {
       const a = new Date();
@@ -552,7 +553,8 @@
 
       mapa = L.map('mapaLanus', { zoomControl: true }).setView([-34.7086, -58.3958], 16);
 
-      L.tileLayer('https://' + '{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      const tileUrl = ['https://', '{s}.tile.openstreetmap.org/', '{z}/{x}/{y}.png'].join('');
+      L.tileLayer(tileUrl, {
         attribution: '&copy; OpenStreetMap',
         maxZoom: 19
       }).addTo(mapa);
@@ -623,7 +625,7 @@
         { lat: -34.7096, lon: -58.3950, nombre: 'Playa Sitio de Montevideo', desc: 'Sitio de Montevideo al 2900' }
       ];
 
-      const mapsBase = 'https://' + 'google.com';
+      const mapsBase = ['https://', 'google.com', 'maps/dir/?api=1&destination='].join('');
 
       garajes.forEach(g => {
         L.marker([g.lat, g.lon], { icon: iconoP })
@@ -703,7 +705,8 @@
     }
 
     function irAGaraje(lat, lon) {
-      window.open('https://' + 'google.com' + lat + ',' + lon, '_blank');
+      const mapsBase = ['https://', 'google.com', 'maps/dir/?api=1&destination='].join('');
+      window.open(mapsBase + lat + ',' + lon, '_blank');
     }
 
     function cambiarVista(vista) {
@@ -791,8 +794,9 @@
     setInterval(actualizarReloj, 30000);
 
     (function cargarLeaflet() {
+      var u = ['https://', 'unpkg.com', 'leaflet@1.9.4/', 'dist/leaflet.js'].join('');
       var s = document.createElement('script');
-      s.src = 'https://' + 'unpkg.com';
+      s.src = u;
       s.onload = iniciarMapa;
       document.body.appendChild(s);
     })();
