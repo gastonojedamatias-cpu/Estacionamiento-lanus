@@ -1,174 +1,801 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<title>Estacionar Lan&uacute;s</title>
-<meta name="claude:search" content="Prototipo m&oacute;vil para estacionar en Lan&uacute;s: sem&aacute;foro seg&uacute;n barrio y tipo de cuadra, cron&oacute;metro, mapa y alertas de acarreo y ferias. Usa datos de ejemplo.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap">
-<style>
-:root{color-scheme:light;--bg:#e9edf2;--card:#fff;--ink:#14202e;--mut:#5b6878;--line:#cfd6df;--blue:#1457c8;--link:#2563eb;--yel:#ffc400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--link:#7fb0ff;--bg:#10161f;--card:#1a2330;--ink:#eef2f7;--mut:#9aa8ba;--line:#324053}}
-:root[data-theme="dark"]{color-scheme:dark;--link:#7fb0ff;--bg:#10161f;--card:#1a2330;--ink:#eef2f7;--mut:#9aa8ba;--line:#324053}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
-#app{max-width:480px;margin:auto;padding:0 12px}
-header{display:flex;gap:10px;align-items:center;padding:14px 0}
-.sign{background:var(--blue);color:#fff;border:3px solid #fff;outline:2px solid var(--blue);border-radius:8px;width:42px;height:42px;display:grid;place-items:center;font:700 30px 'Barlow Condensed',sans-serif}
-h1,h2,.big{font-family:'Barlow Condensed',Impact,sans-serif}
-h2{font-size:21px;margin:16px 0 8px}
-select,button{font:600 16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
-select{width:100%}
-:focus-visible{outline:3px solid var(--yel)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid button{min-height:64px}
-.grid button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
-#light{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:14px;padding:14px;margin-top:14px;border-left:10px solid var(--c)}
-.pole{background:#151b23;border-radius:30px;padding:7px;display:grid;gap:6px}
-.pole i{width:34px;height:34px;border-radius:50%;background:#333d49}
-.pole i.on{background:var(--c);box-shadow:0 0 16px var(--c)}
-.big{font-size:32px;line-height:1.05}
-#go{width:100%;margin-top:12px;background:var(--yel);border-color:var(--yel);color:#14202e;font:700 28px 'Barlow Condensed',sans-serif;padding:16px}
-#go.stop{background:#c92a2a;border-color:#c92a2a;color:#fff}
-#timer{font:700 64px 'Barlow Condensed',sans-serif;text-align:center;font-variant-numeric:tabular-nums}
-.note{color:var(--mut);font-size:14px;margin-top:8px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:2000;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
-nav button{flex:1;max-width:155px;border:0}
-nav button[aria-selected="true"]{background:var(--ink);color:var(--card)}
-[hidden]{display:none!important}
-#map{height:62vh;min-height:320px;border-radius:14px;overflow:hidden;background:#d9e0d3;color:#14202e;isolation:isolate}
-.leaflet-container{position:relative;touch-action:none}
-.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-zoom-box,.leaflet-layer{position:absolute;left:0;top:0}
-.leaflet-container img.leaflet-tile{max-width:none;width:256px;height:256px}
-.leaflet-tile{visibility:hidden}.leaflet-tile-loaded{visibility:inherit}
-.leaflet-overlay-pane{z-index:400}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}
-.leaflet-control-container>div{position:absolute;z-index:800}
-.leaflet-top{top:8px}.leaflet-left{left:8px}.leaflet-right{right:4px}.leaflet-bottom{bottom:2px}
-.leaflet-control-zoom a{display:block;width:36px;height:36px;line-height:34px;text-align:center;background:#fff;color:#000;text-decoration:none;font-size:22px;border:1px solid #999}
-.leaflet-control-attribution{background:#fffc;font-size:10px;padding:2px 4px}
-.leaflet-tooltip{position:absolute;background:#fff;color:#14202e;border-radius:6px;padding:2px 7px;white-space:nowrap;font-weight:600;font-size:13px}
-.leaflet-popup{position:absolute;margin-bottom:12px;text-align:center}
-.leaflet-popup-content-wrapper{background:#fff;color:#14202e;border-radius:10px;padding:8px 12px;box-shadow:0 2px 10px #0005}
-.leaflet-popup-close-button{display:none}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.days button{padding:10px 0;font-size:14px}
-.days button[aria-pressed="true"]{background:var(--yel);color:#14202e;border-color:var(--yel)}
-.alert{background:var(--card);border-radius:12px;padding:12px;margin-top:8px;border-left:8px solid var(--c)}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Estacionar Lan&uacute;s - Gu&iacute;a Lanusita</title>
+  <script>
+    (function() {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://' + 'unpkg.com';
+      document.head.appendChild(l);
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --dark: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --orange: #ea580c;
+      --orange-bg: #ffedd5;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --yellow: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--dark);
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 95px 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .logo-badge {
+      background: var(--blue);
+      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37,99,235,0.25);
+    }
+
+    .header-text h1 {
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .header-text p {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background-color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+
+    .pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--slate);
+      padding: 7px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    #mapaLanus {
+      height: 360px;
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      z-index: 1;
+      background: #e2e8f0;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      background: #f8fafc;
+      padding: 7px 9px;
+      border-radius: 10px;
+    }
+
+    .line-sample {
+      width: 18px;
+      height: 5px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .dot-p {
+      width: 18px;
+      height: 18px;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quick-btn {
+      background: #f1f5f9;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 11px 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .quick-btn.selected {
+      background: #e2e8f0;
+      border-color: var(--dark);
+      color: var(--dark);
+    }
+
+    .status-box {
+      border-radius: 14px;
+      padding: 15px;
+      color: #fff;
+    }
+
+    .status-libre { background: var(--green); }
+    .status-medido { background: var(--orange); }
+    .status-prohibido { background: var(--red); }
+
+    .status-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .status-desc {
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary.activo { background: var(--red); }
+
+    .timer-box {
+      display: none;
+      text-align: center;
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+    }
+
+    .timer-display {
+      font-size: 30px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .garage-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .garage-info h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    .garage-info p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-go {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .alert-card {
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 10px;
+      border-left: 5px solid;
+    }
+
+    .alert-high { background: var(--red-bg); border-color: var(--red); color: #7f1d1d; }
+    .alert-warn { background: var(--orange-bg); border-color: var(--orange); color: #7c2d12; }
+    .alert-ok { background: var(--green-bg); border-color: var(--green); color: #14532d; }
+
+    .alert-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+    .alert-body { font-size: 13px; line-height: 1.35; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      padding: 8px 12px;
+      gap: 8px;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 999;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--slate);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .nav-btn.active {
+      background: var(--dark);
+      color: #ffffff;
+    }
+
+    .hidden { display: none; }
+
+    .custom-p-icon {
+      background: #2563eb;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-<header><div class="sign">E</div><div><h1>Estacionar Lan&uacute;s</h1><div class="note" style="margin:0">Prototipo con datos de ejemplo</div></div></header>
-<label for="barrio" class="note">Barrio</label>
-<select id="barrio"></select>
 
-<section id="t0">
-<h2>&iquest;D&oacute;nde est&aacute;s?</h2>
-<div class="grid" id="types"></div>
-<div id="light" aria-live="polite"><div class="pole"><i></i><i></i><i></i></div><div><div class="big" id="st"></div><p id="sd"></p></div></div>
-<button id="go"></button>
-<div id="live" hidden><div id="timer">00:00:00</div><p class="note" id="where" style="text-align:center"></p></div>
-<p class="note">Verific&aacute; siempre la carteler&iacute;a de la cuadra y la norma municipal vigente.</p>
-</section>
-
-<section id="t1" hidden>
-<h2>Mapa de Lan&uacute;s</h2>
-<div id="map"></div>
-<p class="note">Puntos aproximados. Si la vista previa bloquea las calles de OpenStreetMap, se ven solo los barrios.</p>
-</section>
-
-<section id="t2" hidden>
-<h2>Radar de acarreo y ferias</h2>
-<div class="days" id="days"></div>
-<div id="alerts"></div>
-<p class="note">Alertas ficticias para probar la app.</p>
-</section>
-<footer style="text-align: center; padding: 24px 16px 90px 16px; margin-top: 20px;">
-  <a href="https://instagram.com/yosoyvillafiorito" target="_blank" rel="noopener noreferrer" style="text-decoration: none; display: inline-block;">
-    <div style="background: #1e293b; color: #facc15; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
-      SVF
+  <div class="header">
+    <div class="logo-badge">E</div>
+    <div class="header-text">
+      <h1>Estacionar Lan&uacute;s</h1>
+      <p id="fechaHoraActual">Gu&iacute;a ciudadana &bull; Polo Lanusita</p>
     </div>
-    <div style="font-size: 13px; font-weight: 700; color: var(--ink);">
-      Desarrollado por Soy Villa Fiorito | IA &amp; Tech
+  </div>
+
+  <div class="card" style="padding: 12px;">
+    <select id="zonaSelect" onchange="cambiarZona()">
+      <option value="lanusita">Lanusita (Polo Gastron&oacute;mico Iberlucea)</option>
+      <option value="oeste">Lan&uacute;s Oeste (Centro y Estaci&oacute;n)</option>
+      <option value="este">Lan&uacute;s Este (9 de Julio y Centro)</option>
+      <option value="alsina">Valent&iacute;n Alsina</option>
+      <option value="remedios">Remedios de Escalada</option>
+    </select>
+  </div>
+
+  <!-- VISTA 1: MAPA COMPLETO DE LANUSITA -->
+  <div id="viewMapa">
+    <div class="card">
+      <div class="section-title">
+        <span>Mapa de Estacionamiento</span>
+        <button onclick="centrarEnMiGPS()" style="background:#e0f2fe; color:#0369a1; border:none; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">&#128205; Mi GPS</button>
+      </div>
+
+      <div class="filter-pills">
+        <button class="pill active" id="f-todo" onclick="filtrarCapas('todo')">Ver todo</button>
+        <button class="pill" id="f-permitido" onclick="filtrarCapas('permitido')">&#128994; Permitido</button>
+        <button class="pill" id="f-prohibido" onclick="filtrarCapas('prohibido')">&#128308; Prohibido</button>
+        <button class="pill" id="f-garajes" onclick="filtrarCapas('garajes')">&#127359; Garajes</button>
+      </div>
+
+      <div id="mapaLanus"></div>
+
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="line-sample" style="background:#ea580c;"></span>
+          <span>Polo Lanusita (Medido)</span>
+        </div>
+        <div class="legend-item">
+          <span class="line-sample" style="background:#16a34a;"></span>
+          <span>Permitido estacionar</span>
+        </div>
+        <div class="legend-item">
+          <span class="line-sample" style="background:#dc2626;"></span>
+          <span>Prohibido / Gr&uacute;a</span>
+        </div>
+        <div class="legend-item">
+          <span class="dot-p">P</span>
+          <span>Garajes privados</span>
+        </div>
+      </div>
     </div>
-    <div style="font-size: 12px; color: var(--link); font-weight: 600; margin-top: 2px;">
-      @yosoyvillafiorito &nearr;
+
+    <div class="card">
+      <div class="section-title">Garajes para guardar el auto en Lanusita</div>
+      <div class="garage-card">
+        <div class="garage-info">
+          <h4>Cocheras Iberlucea 2800</h4>
+          <p>Del Valle Iberlucea 2845 &bull; Pleno polo gastron&oacute;mico</p>
+        </div>
+        <button class="btn-go" onclick="irAGaraje(-34.7078, -58.3955)">Ir &#8599;</button>
+      </div>
+      <div class="garage-card">
+        <div class="garage-info">
+          <h4>Estacionamiento Carlos Tejedor</h4>
+          <p>Carlos Tejedor 150 &bull; A 1 cuadra de Iberlucea</p>
+        </div>
+        <button class="btn-go" onclick="irAGaraje(-34.7086, -58.3972)">Ir &#8599;</button>
+      </div>
+      <div class="garage-card" style="margin-bottom:0;">
+        <div class="garage-info">
+          <h4>Garaje Dr. Melo / Estaci&oacute;n</h4>
+          <p>Dr. Arturo Melo 2920 &bull; Acceso r&aacute;pido</p>
+        </div>
+        <button class="btn-go" onclick="irAGaraje(-34.7066, -58.3936)">Ir &#8599;</button>
+      </div>
     </div>
-  </a>
-</footer>
-</div>
-<nav role="tablist">
-<button role="tab" aria-selected="true">&#128663; Estacionar</button>
-<button role="tab" aria-selected="false">&#128506; Mapa</button>
-<button role="tab" aria-selected="false">&#128225; Radar</button>
-</nav>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const B=[['Lan&uacute;s Oeste',-34.701,-58.406],['Lan&uacute;s Este',-34.707,-58.383],['Valent&iacute;n Alsina',-34.671,-58.412],['Remedios de Escalada',-34.727,-58.396],['Lanucita',-34.718,-58.374]];
-const T=[
-['Calle de barrio',0,'Pod&eacute;s estacionar','Sin medici&oacute;n. Dej&aacute; libres garajes, rampas y ochavas.'],
-['Z&oacute;na c&eacute;ntrica medido'.replace('Z&oacute;na','Zona'),1,'Pag&aacute; antes de irte','Estacionamiento medido: revis&aacute; horario y forma de pago en el cartel.'],
-['Avenida',1,'Mir&aacute; el cartel','Puede haber prohibici&oacute;n por mano u horario.'],
-['Cord&oacute;n amarillo',2,'No estaciones','Riesgo de multa y acarreo. Busc&aacute; otra cuadra.']];
-const C=['#1f9d55','#f2a900','#e03131'];
-let type=0,start=null,where='';
-try{const s=JSON.parse(localStorage.getItem('el'));if(s&&s.start){start=s.start;where=s.where}}catch(e){}
-function save(){try{localStorage.setItem('el',JSON.stringify({start,where}))}catch(e){}}
+  </div>
 
-$('#barrio').innerHTML=B.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join('');
-$('#types').innerHTML=T.map((t,i)=>`<button data-i="${i}">${t[0]}</button>`).join('');
-function paint(){
- const t=T[type];
- $$('#types button').forEach((b,i)=>b.setAttribute('aria-pressed',i===type));
- $('#light').style.setProperty('--c',C[t[1]]);
- $$('.pole i').forEach((l,i)=>l.className=i===2-t[1]?'on':'');
- $('#st').innerHTML=t[2];$('#sd').innerHTML=t[3];
- const g=$('#go');
- g.className=start?'stop':'';
- g.disabled=!start&&t[1]===2;g.style.opacity=g.disabled?.45:1;
- g.innerHTML=start?'Ya me voy':'Estacion&eacute; ac&aacute;';
- $('#live').hidden=!start;$('#where').innerHTML=where;
-}
-function tick(){
- if(!start)return;
- const s=Math.floor((Date.now()-start)/1000);
- $('#timer').textContent=[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':');
-}
-$('#types').onclick=e=>{const b=e.target.closest('button');if(b){type=+b.dataset.i;paint()}};
-$('#go').onclick=()=>{
- if(start){start=null}else{start=Date.now();where=B[$('#barrio').value][0]+', '+T[type][0].toLowerCase();$('#timer').textContent='00:00:00'}
- save();paint();
-};
-setInterval(tick,500);
+  <!-- VISTA 2: ESTACIONAR / SEMAFORO Y CRONOMETRO -->
+  <div id="viewEstacionar" class="hidden">
+    <div class="card">
+      <div class="section-title">&iquest;En qu&eacute; cuadra dej&aacute;s el auto?</div>
+      <div class="quick-grid">
+        <button class="quick-btn selected" id="q-paralela" onclick="elegirCalle('paralela')">&#128994; Paralela a Lanusita</button>
+        <button class="quick-btn" id="q-iberlucea" onclick="elegirCalle('iberlucea')">&#128992; Sobre Iberlucea</button>
+        <button class="quick-btn" id="q-avenida" onclick="elegirCalle('avenida')">&#128308; Av. 25 de Mayo / Yrigoyen</button>
+        <button class="quick-btn" id="q-amarillo" onclick="elegirCalle('amarillo')">&#128683; Cord&oacute;n amarillo / Rampa</button>
+      </div>
 
-let map;
-function initMap(){
- if(!window.L){$('#map').innerHTML='No se pudo cargar el mapa. Revis&aacute; la conexi&oacute;n.';return}
- map=L.map('map',{zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([-34.703,-58.394],13);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
- map.marks=B.map(b=>L.circleMarker([b[1],b[2]],{radius:11,color:'#fff',weight:3,fillColor:'#1457c8',fillOpacity:1}).addTo(map).bindTooltip(b[0],{permanent:true,direction:'top',offset:[0,-8]}));
-}
-function focusB(){if(map){const b=B[$('#barrio').value];map.setView([b[1],b[2]],15)}}
-$('#barrio').onchange=()=>{focusB();radar()};
+      <div class="status-box status-libre" id="statusBox">
+        <div class="status-title" id="statusTitle">Permitido estacionar</div>
+        <div class="status-desc" id="statusDesc">Calles paralelas como Carlos Tejedor, Pichincha o Sitio de Montevideo permiten estacionar gratis respetando mano y rampas.</div>
+      </div>
 
-$$('nav button').forEach((b,i)=>b.onclick=()=>{
- $$('nav button').forEach((x,j)=>{x.setAttribute('aria-selected',i===j);$('#t'+j).hidden=i!==j});
- if(i===1){if(!map)initMap();else map.invalidateSize()}
- scrollTo(0,0);
-});
+      <button class="btn-primary" id="btnEstacionar" onclick="toggleEstacionamiento()">&#128663; Estacion&eacute; ac&aacute; (Iniciar tiempo)</button>
 
-const D=['Dom','Lun','Mar','Mi&eacute;','Jue','Vie','S&aacute;b'];
-let day=new Date().getDay();
-const A=[[0,3,'f','Feria en la plaza, 8 a 14 h'],[1,0,'a','Operativo de acarreo cerca de la estaci&oacute;n'],[2,2,'f','Feria de barrio, 8 a 13 h'],[3,1,'a','Acarreo en zona de bancos'],[3,4,'f','Feria itinerante, 9 a 14 h'],[4,3,'a','Control de cordones amarillos'],[5,0,'a','Acarreo en el centro comercial'],[6,1,'f','Feria de fin de semana, 8 a 15 h'],[6,4,'f','Feria de emprendedores, 10 a 18 h']];
-function radar(){
- $('#days').innerHTML=D.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===day}">${d}</button>`).join('');
- const me=+$('#barrio').value;
- const list=A.filter(a=>a[0]===day).sort((x,y)=>(y[1]===me)-(x[1]===me));
- $('#alerts').innerHTML=list.map(a=>`<div class="alert" style="--c:${a[2]==='a'?C[2]:C[1]}"><b>${a[2]==='a'?'&#128680; Acarreo':'&#127813; Feria'} en ${B[a[1]][0]}${a[1]===me?' (tu barrio)':''}</b><p>${a[3]}</p></div>`).join('')||'<div class="alert" style="--c:#1f9d55">Sin alertas para este d&iacute;a.</div>';
-}
-$('#days').onclick=e=>{const b=e.target.closest('button');if(b){day=+b.dataset.d;radar()}};
-paint();tick();radar();
-</script>
+      <div class="timer-box" id="timerBox">
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="timer-sub" id="timerInfo"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Horarios clave en Lanusita</div>
+      <p style="font-size:13.5px; line-height:1.45; color:#334155;">
+        <strong>Estacionamiento Medido:</strong> Lunes a viernes de 8 a 20 h y s&aacute;bados de 8 a 13 h.<br>
+        <strong>Noches de viernes y s&aacute;bado:</strong> Alta concurrencia gastron&oacute;mica. No se cobra parqu&iacute;metro despu&eacute;s de las 20 h, pero <strong>hay operativos de gr&uacute;a</strong> por doble fila, ochavas y rampas tapadas.
+      </p>
+    </div>
+  </div>
+
+  <!-- VISTA 3: RADAR Y ALERTAS -->
+  <div id="viewRadar" class="hidden">
+    <div class="card">
+      <div class="section-title">Alertas activas en Lanusita</div>
+      <div class="alert-card alert-warn">
+        <div class="alert-title">Corredor Del Valle Iberlucea (Melo a Gardel)</div>
+        <div class="alert-body">7 cuadras de locales gastron&oacute;micos. Tr&aacute;nsito lento de 20:00 a 01:00 h. Conviene estacionar a 1 o 2 cuadras sobre Tejedor o Pichincha.</div>
+      </div>
+      <div class="alert-card alert-high">
+        <div class="alert-title">Zonas de acarreo inmediato</div>
+        <div class="alert-body">Av. 25 de Mayo, Av. Hip&oacute;lito Yrigoyen, paradas de colectivo sobre Iberlucea y esquinas con senda peatonal.</div>
+      </div>
+      <div class="alert-card alert-ok">
+        <div class="alert-title">Ferias barriales cercanas</div>
+        <div class="alert-body">Sin feria sobre el corredor gastron&oacute;mico de Iberlucea.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pie de pagina con enlace a Instagram -->
+  <footer style="text-align: center; padding: 18px 10px 10px 10px;">
+    <a id="igLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration: none; display: inline-block;">
+      <div style="background: #0f172a; color: #facc15; width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; margin-bottom: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+        SVF
+      </div>
+      <div style="font-size: 13px; font-weight: 800; color: #0f172a;">
+        Desarrollado por Soy Villa Fiorito | IA &amp; Tech
+      </div>
+      <div style="font-size: 12px; color: #2563eb; font-weight: 700; margin-top: 2px;">
+        @yosoyvillafiorito &#8599;
+      </div>
+    </a>
+  </footer>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="navMapa" onclick="cambiarVista('mapa')">&#128506; Mapa</button>
+    <button class="nav-btn" id="navEstacionar" onclick="cambiarVista('estacionar')">&#128663; Estacionar</button>
+    <button class="nav-btn" id="navRadar" onclick="cambiarVista('radar')">&#128225; Alertas</button>
+  </nav>
+
+  <script>
+    let mapa = null;
+    let capaLanusita = null;
+    let capaPermitido = null;
+    let capaProhibido = null;
+    let capaGarajes = null;
+    let intervaloCrono = null;
+
+    document.getElementById('igLink').href = 'https://' + 'instagram.com';
+
+    function actualizarReloj() {
+      const a = new Date();
+      const dias = ['Dom', 'Lun', 'Mar', 'Mi\u00e9', 'Jue', 'Vie', 'S\u00e1b'];
+      const hora = a.toTimeString().slice(0, 5);
+      document.getElementById('fechaHoraActual').textContent = dias[a.getDay()] + ' ' + a.getDate() + ' \u2022 ' + hora + ' h \u2022 Gu\u00eda Lanusita';
+    }
+
+    function iniciarMapa() {
+      if (typeof L === 'undefined') return;
+      capaLanusita = L.layerGroup();
+      capaPermitido = L.layerGroup();
+      capaProhibido = L.layerGroup();
+      capaGarajes = L.layerGroup();
+
+      mapa = L.map('mapaLanus', { zoomControl: true }).setView([-34.7086, -58.3958], 16);
+
+      L.tileLayer('https://' + '{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 19
+      }).addTo(mapa);
+
+      // 1. CORREDOR LANUSITA (Del Valle Iberlucea desde 25 de Mayo/Melo hasta Carlos Gardel)
+      const coordsLanusita = [
+        [-34.7062, -58.3946],
+        [-34.7078, -58.3953],
+        [-34.7095, -58.3961],
+        [-34.7112, -58.3968],
+        [-34.7126, -58.3974]
+      ];
+      L.polyline(coordsLanusita, {
+        color: '#ea580c',
+        weight: 9,
+        opacity: 0.9
+      }).bindPopup('<strong>Polo Gastron&oacute;mico Lanusita</strong><br>Del Valle Iberlucea (7 cuadras de bares y locales).<br><em>Estacionamiento medido de d&iacute;a y alta demanda de noche.</em>')
+        .addTo(capaLanusita);
+
+      // 2. CALLES PERMITIDAS (Paralelas y transversales recomendadas)
+      const callesVerdes = [
+        [[-34.7068, -58.3963], [-34.7118, -58.3985]],
+        [[-34.7074, -58.3979], [-34.7122, -58.4000]],
+        [[-34.7058, -58.3931], [-34.7105, -58.3951]],
+        [[-34.7081, -58.3988], [-34.7072, -58.3938]],
+        [[-34.7098, -58.3995], [-34.7089, -58.3945]],
+        [[-34.7114, -58.4002], [-34.7105, -58.3952]]
+      ];
+
+      callesVerdes.forEach(tramo => {
+        L.polyline(tramo, {
+          color: '#16a34a',
+          weight: 6,
+          opacity: 0.85
+        }).bindPopup('<strong>Permitido estacionar</strong><br>Calle barrial recomendada a 1-2 cuadras de Lanusita.<br>Respet&aacute; mano, rampas y garajes.')
+          .addTo(capaPermitido);
+      });
+
+      // 3. CALLES PROHIBIDAS / ACARREO
+      const callesRojas = [
+        [[-34.7068, -58.3985], [-34.7054, -58.3915]],
+        [[-34.7045, -58.3912], [-34.7125, -58.3942]],
+        [[-34.7060, -58.3945], [-34.7069, -58.3918]]
+      ];
+
+      callesRojas.forEach(tramo => {
+        L.polyline(tramo, {
+          color: '#dc2626',
+          weight: 7,
+          opacity: 0.85,
+          dashArray: '8, 6'
+        }).bindPopup('<strong>Prohibido estacionar / Acarreo</strong><br>Avenida o zona de estaci&oacute;n con control permanente de gr&uacute;a.')
+          .addTo(capaProhibido);
+      });
+
+      // 4. GARAJES PRIVADOS
+      const iconoP = L.divIcon({
+        className: 'custom-p-icon',
+        html: 'P',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+
+      const garajes = [
+        { lat: -34.7078, lon: -58.3955, nombre: 'Cocheras Iberlucea 2800', desc: 'Del Valle Iberlucea 2845 (Pleno Lanusita)' },
+        { lat: -34.7086, lon: -58.3972, nombre: 'Estacionamiento Tejedor', desc: 'Carlos Tejedor 150 (A 1 cuadra)' },
+        { lat: -34.7066, lon: -58.3936, nombre: 'Garaje Dr. Melo', desc: 'Dr. Melo 2920 (Cerca de 25 de Mayo)' },
+        { lat: -34.7096, lon: -58.3950, nombre: 'Playa Sitio de Montevideo', desc: 'Sitio de Montevideo al 2900' }
+      ];
+
+      const mapsBase = 'https://' + 'google.com';
+
+      garajes.forEach(g => {
+        L.marker([g.lat, g.lon], { icon: iconoP })
+          .bindPopup('<strong>' + g.nombre + '</strong><br>' + g.desc + '<br><a href="' + mapsBase + g.lat + ',' + g.lon + '" target="_blank" style="color:#2563eb;font-weight:bold;">C&oacute;mo llegar en Maps &#8599;</a>')
+          .addTo(capaGarajes);
+      });
+
+      capaLanusita.addTo(mapa);
+      capaPermitido.addTo(mapa);
+      capaProhibido.addTo(mapa);
+      capaGarajes.addTo(mapa);
+    }
+
+    function filtrarCapas(filtro) {
+      if (!mapa) return;
+      ['todo', 'permitido', 'prohibido', 'garajes'].forEach(id => {
+        document.getElementById('f-' + id).classList.remove('active');
+      });
+      document.getElementById('f-' + filtro).classList.add('active');
+
+      mapa.removeLayer(capaLanusita);
+      mapa.removeLayer(capaPermitido);
+      mapa.removeLayer(capaProhibido);
+      mapa.removeLayer(capaGarajes);
+
+      if (filtro === 'todo') {
+        capaLanusita.addTo(mapa);
+        capaPermitido.addTo(mapa);
+        capaProhibido.addTo(mapa);
+        capaGarajes.addTo(mapa);
+      } else if (filtro === 'permitido') {
+        capaLanusita.addTo(mapa);
+        capaPermitido.addTo(mapa);
+      } else if (filtro === 'prohibido') {
+        capaProhibido.addTo(mapa);
+      } else if (filtro === 'garajes') {
+        capaLanusita.addTo(mapa);
+        capaGarajes.addTo(mapa);
+      }
+    }
+
+    function cambiarZona() {
+      const z = document.getElementById('zonaSelect').value;
+      if (!mapa) return;
+      const centros = {
+        lanusita: [-34.7086, -58.3958, 16],
+        oeste: [-34.7062, -58.3925, 15],
+        este: [-34.7072, -58.3875, 15],
+        alsina: [-34.6758, -58.4142, 15],
+        remedios: [-34.7255, -58.3975, 15]
+      };
+      const c = centros[z];
+      mapa.setView([c[0], c[1]], c[2]);
+    }
+
+    function centrarEnMiGPS() {
+      if (!navigator.geolocation) {
+        alert('Tu navegador no permite usar GPS.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        if (mapa) {
+          mapa.setView([lat, lon], 17);
+          L.circleMarker([lat, lon], {
+            radius: 8,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: '#2563eb',
+            fillOpacity: 1
+          }).addTo(mapa).bindPopup('Est&aacute;s ac&aacute;').openPopup();
+        }
+      }, () => {
+        alert('Activa el permiso de ubicaci\u00f3n en tu celular para verte en el mapa.');
+      });
+    }
+
+    function irAGaraje(lat, lon) {
+      window.open('https://' + 'google.com' + lat + ',' + lon, '_blank');
+    }
+
+    function cambiarVista(vista) {
+      ['viewMapa', 'viewEstacionar', 'viewRadar'].forEach(v => document.getElementById(v).classList.add('hidden'));
+      ['navMapa', 'navEstacionar', 'navRadar'].forEach(n => document.getElementById(n).classList.remove('active'));
+
+      if (vista === 'mapa') {
+        document.getElementById('viewMapa').classList.remove('hidden');
+        document.getElementById('navMapa').classList.add('active');
+        if (mapa) setTimeout(() => mapa.invalidateSize(), 150);
+      } else if (vista === 'estacionar') {
+        document.getElementById('viewEstacionar').classList.remove('hidden');
+        document.getElementById('navEstacionar').classList.add('active');
+      } else {
+        document.getElementById('viewRadar').classList.remove('hidden');
+        document.getElementById('navRadar').classList.add('active');
+      }
+    }
+
+    function elegirCalle(tipo) {
+      ['paralela', 'iberlucea', 'avenida', 'amarillo'].forEach(id => document.getElementById('q-' + id).classList.remove('selected'));
+      document.getElementById('q-' + tipo).classList.add('selected');
+
+      const box = document.getElementById('statusBox');
+      const title = document.getElementById('statusTitle');
+      const desc = document.getElementById('statusDesc');
+      const a = new Date();
+      const d = a.getDay();
+      const h = a.getHours();
+      const esMedido = (d >= 1 && d <= 5 && h >= 8 && h < 20) || (d === 6 && h >= 8 && h < 13);
+
+      box.className = 'status-box';
+      if (tipo === 'paralela') {
+        box.classList.add('status-libre');
+        title.innerHTML = 'Permitido estacionar';
+        desc.innerHTML = 'Calles paralelas (Tejedor, Pichincha, Sitio de Montevideo): sin parqu&iacute;metro. Respet&aacute; mano y rampas.';
+      } else if (tipo === 'iberlucea') {
+        if (esMedido) {
+          box.classList.add('status-medido');
+          title.innerHTML = 'Estacionamiento Medido';
+          desc.innerHTML = 'Sobre Del Valle Iberlucea rige cobro medido en este horario. Activ&aacute; la app de Lan&uacute;s.';
+        } else {
+          box.classList.add('status-medido');
+          title.innerHTML = 'Libre (Alta congesti&oacute;n)';
+          desc.innerHTML = 'Sin cobro medido ahora, pero muy concurrido por bares. No dejes en doble fila ni en esquinas.';
+        }
+      } else if (tipo === 'avenida') {
+        box.classList.add('status-prohibido');
+        title.innerHTML = 'Prohibido / Riesgo de gr&uacute;a';
+        desc.innerHTML = 'Av. 25 de Mayo y Av. H. Yrigoyen tienen carriles controlados y acarreo frecuente.';
+      } else {
+        box.classList.add('status-prohibido');
+        title.innerHTML = 'Prohibido las 24 h';
+        desc.innerHTML = 'Cord&oacute;n amarillo, rampas de discapacidad o paradas de colectivo: multa segura.';
+      }
+    }
+
+    function toggleEstacionamiento() {
+      const btn = document.getElementById('btnEstacionar');
+      const box = document.getElementById('timerBox');
+      if (!intervaloCrono) {
+        const inicio = Date.now();
+        const hora = new Date().toTimeString().slice(0, 5);
+        btn.innerHTML = '&#128721; Ya retir&eacute; el auto';
+        btn.classList.add('activo');
+        box.style.display = 'block';
+        document.getElementById('timerInfo').textContent = 'Estacionado en Lanusita desde las ' + hora + ' h';
+        intervaloCrono = setInterval(() => {
+          const segs = Math.floor((Date.now() - inicio) / 1000);
+          const h = String(Math.floor(segs / 3600)).padStart(2, '0');
+          const m = String(Math.floor((segs % 3600) / 60)).padStart(2, '0');
+          const s = String(segs % 60).padStart(2, '0');
+          document.getElementById('timerDisplay').textContent = h + ':' + m + ':' + s;
+        }, 1000);
+      } else {
+        clearInterval(intervaloCrono);
+        intervaloCrono = null;
+        btn.innerHTML = '&#128663; Estacion&eacute; ac&aacute; (Iniciar tiempo)';
+        btn.classList.remove('activo');
+        box.style.display = 'none';
+      }
+    }
+
+    actualizarReloj();
+    setInterval(actualizarReloj, 30000);
+
+    (function cargarLeaflet() {
+      var s = document.createElement('script');
+      s.src = 'https://' + 'unpkg.com';
+      s.onload = iniciarMapa;
+      document.body.appendChild(s);
+    })();
+  </script>
 </body>
 </html>
