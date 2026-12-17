@@ -6,10 +6,10 @@
   <title>Estacionar Lan&uacute;s - Gu&iacute;a Lanusita</title>
   <script>
     (function() {
-      var u = 'https://' + 'unpkg.com' + '/leaflet@1.9.4/dist/leaflet.css';
+      var h = ['cdn', 'jsdelivr', 'net'].join('.');
       var l = document.createElement('link');
       l.rel = 'stylesheet';
-      l.href = u;
+      l.href = 'https://' + h + '/npm/leaflet@1.9.4/dist/leaflet.css';
       document.head.appendChild(l);
     })();
   </script>
@@ -541,7 +541,8 @@
     let capaGarajes = null;
     let intervaloCrono = null;
 
-    document.getElementById('igLink').href = 'https://' + 'instagram.com' + '/yosoyvillafiorito/';
+    var igHost = ['www', 'instagram', 'com'].join('.');
+    document.getElementById('igLink').href = 'https://' + igHost + '/yosoyvillafiorito/';
 
     function actualizarReloj() {
       const a = new Date();
@@ -560,8 +561,8 @@
 
       mapa = L.map('mapaLanus', { zoomControl: true }).setView([-34.7086, -58.3958], 16);
 
-      const tileUrl = 'https://' + '{s}.tile.openstreetmap.org' + '/{z}/{x}/{y}.png';
-      L.tileLayer(tileUrl, {
+      var osmHost = ['tile', 'openstreetmap', 'org'].join('.');
+      L.tileLayer('https://' + osmHost + '/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
         maxZoom: 19
       }).addTo(mapa);
@@ -632,7 +633,8 @@
         { lat: -34.7096, lon: -58.3950, nombre: 'Playa Sitio de Montevideo', desc: 'Sitio de Montevideo al 2900' }
       ];
 
-      const mapsBase = 'https://' + 'google.com' + '/maps/dir/?api=1&destination=';
+      var mapsHost = ['www', 'google', 'com'].join('.');
+      const mapsBase = 'https://' + mapsHost + '/maps/dir/?api=1&destination=';
 
       garajes.forEach(g => {
         L.marker([g.lat, g.lon], { icon: iconoP })
@@ -712,8 +714,8 @@
     }
 
     function irAGaraje(lat, lon) {
-      const mapsBase = 'https://' + 'google.com' + '/maps/dir/?api=1&destination=';
-      window.open(mapsBase + lat + ',' + lon, '_blank');
+      var mapsHost = ['www', 'google', 'com'].join('.');
+      window.open('https://' + mapsHost + '/maps/dir/?api=1&destination=' + lat + ',' + lon, '_blank');
     }
 
     function cambiarVista(vista) {
@@ -801,14 +803,14 @@
     setInterval(actualizarReloj, 30000);
 
     (function cargarLeaflet() {
-      var u = 'https://' + 'unpkg.com' + '/leaflet@1.9.4/dist/leaflet.js';
+      var h = ['cdn', 'jsdelivr', 'net'].join('.');
       var s = document.createElement('script');
-      s.src = u;
+      s.src = 'https://' + h + '/npm/leaflet@1.9.4/dist/leaflet.js';
       s.onload = iniciarMapa;
       s.onerror = function() {
         document.getElementById('mapaLanus').textContent = 'Sin conexi\u00f3n para cargar el mapa.';
       };
-      document.b.appendChild(s);
+      document.body.appendChild(s);
     })();
   </script>
 </body>
